@@ -1,0 +1,325 @@
+<!-- sign-language.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Жесты | Учимся вместе</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .sign-section {
+      background: white;
+      padding: 30px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      margin: 40px auto;
+      max-width: 900px;
+      text-align: center;
+    }
+
+    .sign-section h2 {
+      color: #5d4037;
+      margin-bottom: 20px;
+    }
+
+    .camera-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      background: #000;
+      aspect-ratio: 4/3;
+    }
+
+    #video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    #canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls {
+      margin: 20px 0;
+    }
+
+    .btn {
+      margin: 0 8px;
+      padding: 12px 24px;
+      font-size: 1.1rem;
+    }
+
+    .output-area {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f9f4f5;
+      border-radius: 16px;
+      min-height: 100px;
+    }
+
+    .recognized-word {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #d6336c;
+      letter-spacing: 8px;
+      margin: 10px 0;
+    }
+
+    .instructions {
+      background: var(--color-secondary);
+      padding: 15px;
+      border-radius: 16px;
+      margin: 20px 0;
+      font-weight: bold;
+      color: #2e5d4f;
+    }
+
+    .letter-hint {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      background: var(--color-accent);
+      border-radius: 12px;
+      margin: 5px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status {
+      margin-top: 15px;
+      font-style: italic;
+      color: #777;
+    }
+
+    @media (max-width: 600px) {
+      .recognized-word { font-size: 2rem; letter-spacing: 4px; }
+      .btn { padding: 10px 16px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <h1>Учимся вместе</h1>
+      </div>
+      <nav class="nav">
+        <ul>
+          <li><a href="levels.html">Этапы</a></li>
+          <li><a href="sign-language.html">Жесты</a></li>
+          <li><a href="audio-lessons.html">Голосовые уроки</a></li>
+          <li><a href="support.html">Поддержка</a></li>
+        </ul>
+      </nav>
+      <div class="auth"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="sign-section">
+      <h2>Покажи жест — скажи слово! ✋</h2>
+
+      <div class="instructions">
+        👉 Встань перед камерой. Покажи жест буквы. Мы попробуем её распознать!
+      </div>
+
+      <div class="camera-container">
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="startBtn">Включить камеру</button>
+        <button class="btn" id="clearBtn">Очистить</button>
+        <button class="btn" id="submitBtn">Отправить работу</button>
+      </div>
+
+      <div class="output-area">
+        <div>Твоё слово:</div>
+        <div class="recognized-word" id="wordOutput">_ _ _</div>
+        <div class="status" id="status">Камера выключена</div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <p>Примеры жестов (пока поддерживаем):</p>
+        <div>
+          <span class="letter-hint">А</span>
+          <span class="letter-hint">Б</span>
+          <span class="letter-hint">В</span>
+          <span class="letter-hint">Г</span>
+          <span class="letter-hint">Д</span>
+          <span class="letter-hint">Е</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 «Учимся вместе» — сайт для особых детей с любовью ❤️</p>
+  </footer>
+
+  <!-- Загрузка MediaPipe -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+  <script src="js/main.js"></script>
+  <script>
+    // === Элементы DOM ===
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const startBtn = document.getElementById('startBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const wordOutput = document.getElementById('wordOutput');
+    const statusEl = document.getElementById('status');
+
+    let word = '';
+    let hands = null;
+    let camera = null;
+
+    // === Инициализация MediaPipe Hands ===
+    function initHands() {
+      hands = new Hands({
+        locateFile: (file) => {
+          return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+        }
+      });
+
+      hands.setOptions({
+        maxNumHands: 1,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5
+      });
+
+      hands.onResults(onResults);
+    }
+
+    // === Обработка результатов ===
+    function onResults(results) {
+      if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+        statusEl.textContent = 'Жест не распознан. Покажи руку чётко!';
+        return;
+      }
+
+      // Получаем координаты ключевых точек
+      const landmarks = results.multiHandLandmarks[0];
+
+      // Упрощённое распознавание (для демо)
+      const letter = recognizeLetter(landmarks);
+      if (letter) {
+        if (word.length === 0 || word[word.length - 1] !== letter) {
+          word += letter;
+          wordOutput.textContent = word.split('').join(' ');
+          speakText(`Буква: ${letter}`);
+          statusEl.textContent = `Распознана буква: ${letter}`;
+        }
+      } else {
+        statusEl.textContent = 'Попробуй другой жест';
+      }
+
+      // Рисуем скелет руки (опционально)
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (results.multiHandLandmarks) {
+        drawConnectors(ctx, results.multiHandLandmarks, HAND_CONNECTIONS, {color: '#FF7F50', lineWidth: 5});
+        drawLandmarks(ctx, results.multiHandLandmarks, {color: '#FF1493', lineWidth: 2, radius: 5});
+      }
+    }
+
+    // === Упрощённое распознавание букв (для демо) ===
+    function recognizeLetter(landmarks) {
+      // Пример: если палец вверх — "А", кулак — "Б" и т.д.
+      // Это заглушка! В реальности нужна нейросеть.
+      const thumb = landmarks[4]; // большой палец
+      const index = landmarks[8]; // указательный
+
+      // Пример эвристики:
+      if (thumb.y < index.y - 0.1) {
+        return 'А'; // большой палец выше
+      } else if (thumb.y > landmarks[0].y && index.y > landmarks[0].y) {
+        return 'Б'; // все пальцы согнуты (кулак)
+      } else if (Math.abs(thumb.x - index.x) < 0.05) {
+        return 'В'; // большой и указательный вместе
+      } else if (index.y < landmarks[12].y) {
+        return 'Г'; // указательный вверх
+      } else if (landmarks[12].y < landmarks[16].y) {
+        return 'Д'; // средний вверх
+      } else {
+        return 'Е'; // по умолчанию
+      }
+    }
+
+    // === Голосовая озвучка ===
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.rate = 0.9;
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    // === Кнопки ===
+    startBtn.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+        video.play();
+        statusEl.textContent = 'Камера включена. Покажи жест!';
+
+        if (!hands) initHands();
+        if (!camera) {
+          camera = new Camera(video, {
+            onFrame: async () => {
+              await hands.send({ image: video });
+            },
+            width: 640,
+            height: 480
+          });
+        }
+        camera.start();
+      } catch (err) {
+        statusEl.textContent = 'Ошибка камеры: разреши доступ!';
+        console.error(err);
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      word = '';
+      wordOutput.textContent = '_ _ _';
+      statusEl.textContent = 'Очищено. Готов к новому слову!';
+    });
+
+    submitBtn.addEventListener('click', () => {
+      if (word.length === 0) {
+        alert('Сначала покажи хотя бы одну букву!');
+        return;
+      }
+      alert(`✅ Работа отправлена!\nТы написал(а): "${word}"`);
+      // Здесь можно отправить на сервер или сохранить в localStorage
+      localStorage.setItem('lastSignWork', word);
+      word = '';
+      wordOutput.textContent = '_ _ _';
+    });
+
+    // Подгрузка рисования
+    const drawingUtils = await import('https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js');
+    const { drawConnectors, drawLandmarks, HAND_CONNECTIONS } = drawingUtils;
+  </script>
+</body>
+</html>

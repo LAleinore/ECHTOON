@@ -1,0 +1,712 @@
+<!-- levels.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Этапы обучения | Учимся вместе</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Путь уровней (дорожка) */
+    .path-container {
+      position: relative;
+      padding: 40px 20px;
+      margin: 30px 0;
+    }
+
+    .path-line {
+      position: absolute;
+      top: 50%;
+      left: 5%;
+      width: 90%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .levels-path {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      padding: 0 40px;
+    }
+
+    .level-node {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      position: relative;
+    }
+
+    .level-node.completed {
+      background: #a8e6cf;
+      color: #2e5d4f;
+    }
+
+    .level-node.current {
+      background: #74b9ff;
+      color: white;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 8px rgba(116, 185, 255, 0.3);
+    }
+
+    .level-node.locked {
+      background: #bdbdbd;
+      color: #757575;
+      cursor: not-allowed;
+    }
+
+    .level-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ff7675;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Задания внутри уровня */
+    .level-content {
+      display: none;
+      background: white;
+      padding: 30px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .level-content.active {
+      display: block;
+      animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-instruction {
+      font-size: 1.4rem;
+      margin-bottom: 30px;
+      color: #d6336c;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .task-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .task-option {
+      width: 100px;
+      height: 100px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .task-option:hover {
+      transform: scale(1.05);
+    }
+
+    .task-option.correct {
+      background: #d0f4de;
+      color: #2e7d32;
+      animation: bounce 0.5s;
+    }
+
+    .task-option.incorrect {
+      background: #ffcdd2;
+      color: #c62828;
+      animation: shake 0.5s;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #eee;
+      border-radius: 6px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--color-primary);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .btn-next {
+      margin-top: 20px;
+      padding: 12px 30px;
+      background: var(--color-secondary);
+      color: #2e7d32;
+      font-weight: bold;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+    }
+
+    .btn-next:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-next:not(:disabled):hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .level-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: #666;
+    }
+
+    .stars-container {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .star {
+      font-size: 2rem;
+      color: #ddd;
+      transition: color 0.3s;
+    }
+
+    .star.filled {
+      color: #ffd700;
+      animation: starPop 0.5s;
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .celebration {
+      font-size: 3rem;
+      animation: celebration 1s infinite;
+    }
+
+    @keyframes celebration {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    /* Адаптивность */
+    @media (max-width: 768px) {
+      .level-node { width: 50px; height: 50px; font-size: 0.9rem; }
+      .task-option { width: 80px; height: 80px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <h1>Учимся вместе</h1>
+      </div>
+      <nav class="nav">
+        <ul>
+          <li><a href="levels.html">Этапы</a></li>
+          <li><a href="sign-language.html">Жесты</a></li>
+          <li><a href="audio-lessons.html">Голосовые уроки</a></li>
+          <li><a href="support.html">Поддержка</a></li>
+        </ul>
+      </nav>
+      <div class="auth"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section-card">
+      <h2>Твои этапы обучения 🌟</h2>
+
+      <!-- Визуальный путь -->
+      <div class="path-container">
+        <div class="path-line"></div>
+        <div class="levels-path" id="levelsPath">
+          <!-- Узлы уровней будут здесь -->
+        </div>
+      </div>
+
+      <!-- Контент уровня -->
+      <div id="levelContent" class="level-content">
+        <div class="level-stats">
+          <span id="levelTitle">Уровень 1: Цвета</span>
+          <span id="taskCounter">Задание 1/6</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="stars-container" id="starsContainer">
+          <!-- Звезды за уровень -->
+        </div>
+        <div class="task-instruction" id="taskInstruction">Выбери красный круг</div>
+        <div class="task-options" id="taskOptions">
+          <!-- Варианты ответов -->
+        </div>
+        <button class="btn-next" id="btnNext" disabled>Дальше</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 «Учимся вместе» — сайт для особых детей с любовью ❤️</p>
+  </footer>
+
+  <!-- Модальное окно авторизации -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <button class="close-modal">&times;</button>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="login">Войти</button>
+        <button class="tab-btn" data-tab="register">Регистрация</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-group"><label for="loginEmail">Почта</label><input type="email" id="loginEmail" required /></div>
+        <div class="form-group"><label for="loginPassword">Пароль</label><input type="password" id="loginPassword" required /></div>
+        <button type="submit" class="submit-btn">Войти</button>
+      </form>
+      <form id="registerForm" style="display:none;">
+        <div class="form-group"><label for="regName">Имя</label><input type="text" id="regName" required /></div>
+        <div class="form-group"><label for="regEmail">Почта</label><input type="email" id="regEmail" required /></div>
+        <div class="form-group"><label for="regPassword">Пароль</label><input type="password" id="regPassword" required minlength="4" /></div>
+        <button type="submit" class="submit-btn">Регистрация</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    // === Данные уровней ===
+    const levelsData = [
+      {
+        id: 1,
+        title: "Красный",
+        tasks: [
+          { question: "Нажми на красный круг", options: ["🔴", "🔵", "🟢"], correct: 0 },
+          { question: "Где красное яблоко?", options: ["🍎", "🍐", "🍌"], correct: 0 },
+          { question: "Выбери красную машинку", options: ["🚗", "🚕", "🚙"], correct: 0 },
+          { question: "Какой цвет у помидора?", options: ["Красный", "Синий", "Жёлтый"], correct: 0 },
+          { question: "Найди красный цветок", options: ["🌹", "🌼", "🌻"], correct: 0 },
+          { question: "Послушай: 'красный'", options: ["🔊"], correct: 0, audio: true }
+        ]
+      },
+      {
+        id: 2,
+        title: "Синий",
+        tasks: [
+          { question: "Нажми на синий квадрат", options: ["🟥", "🟦", "🟩"], correct: 1 },
+          { question: "Где синяя рыба?", options: ["🐠", "🐡", "🐙"], correct: 0 },
+          { question: "Выбери синюю звезду", options: ["⭐", "🌟", "✨"], correct: 0 },
+          { question: "Какой цвет у неба?", options: ["Синий", "Зелёный", "Красный"], correct: 0 },
+          { question: "Найди синий шар", options: ["🎈", "🪅", "⚽"], correct: 0 },
+          { question: "Послушай: 'синий'", options: ["🔊"], correct: 0, audio: true }
+        ]
+      },
+      {
+        id: 3,
+        title: "Жёлтый",
+        tasks: [
+          { question: "Нажми на жёлтый треугольник", options: ["🔺", "🔻", "🔶"], correct: 2 },
+          { question: "Где жёлтый банан?", options: ["🍌", "🍎", "🍇"], correct: 0 },
+          { question: "Выбери жёлтое солнце", options: ["☀️", "🌙", "⭐"], correct: 0 },
+          { question: "Какой цвет у лимона?", options: ["Жёлтый", "Красный", "Синий"], correct: 0 },
+          { question: "Найди жёлтую уточку", options: ["🦆", "🐦", "🦉"], correct: 0 },
+          { question: "Послушай: 'жёлтый'", options: ["🔊"], correct: 0, audio: true }
+        ]
+      },
+      // НОВЫЕ УРОВНИ С МАТЕМАТИКОЙ И ИГРОВЫМИ ЭЛЕМЕНТАМИ
+      {
+        id: 4,
+        title: "Счёт 1-3",
+        badge: "🎮",
+        tasks: [
+          { question: "Сколько видишь яблок? 🍎🍎🍎", options: ["1", "2", "3"], correct: 2 },
+          { question: "Найди цифру 2", options: ["1", "2", "3"], correct: 1 },
+          { question: "Посчитай: 1 + 1 = ?", options: ["1", "2", "3"], correct: 1 },
+          { question: "Собери 3 звезды ⭐⭐", options: ["⭐", "🌟", "✨"], correct: 0 },
+          { question: "Какая цифра больше?", options: ["3", "1", "2"], correct: 0 },
+          { question: "Найди пару: 3", options: ["🍎🍎", "🍎🍎🍎", "🍎"], correct: 1 }
+        ]
+      },
+      {
+        id: 5,
+        title: "Счёт 4-6",
+        badge: "🌟",
+        tasks: [
+          { question: "Сколько видишь мячей? ⚽⚽⚽⚽", options: ["4", "5", "6"], correct: 0 },
+          { question: "Найди цифру 5", options: ["4", "5", "6"], correct: 1 },
+          { question: "Посчитай: 2 + 3 = ?", options: ["4", "5", "6"], correct: 1 },
+          { question: "Сколько будет 6 - 2?", options: ["3", "4", "5"], correct: 1 },
+          { question: "Найди лишнее число", options: ["4", "5", "8"], correct: 2 },
+          { question: "Собери 6 конфет 🍬🍬🍬🍬🍬", options: ["🍬", "🍬🍬", "🍬🍬🍬🍬🍬🍬"], correct: 2 }
+        ]
+      },
+      {
+        id: 6,
+        title: "Формы",
+        badge: "🔺",
+        tasks: [
+          { question: "Найди круг", options: ["🔺", "🔴", "🟦"], correct: 1 },
+          { question: "Какая форма у пиццы?", options: ["Квадрат", "Треугольник", "Круг"], correct: 2 },
+          { question: "Найди все треугольники", options: ["🔺🔺", "🔺🟦", "🟦🟦"], correct: 0 },
+          { question: "Из каких форм дом? 🏠", options: ["Квадрат+Треугольник", "Круг+Квадрат", "Треугольник+Круг"], correct: 0 },
+          { question: "Найди квадрат", options: ["🟥", "🟦", "🟩"], correct: 0 },
+          { question: "Какая форма у книги?", options: ["Круг", "Треугольник", "Прямоугольник"], correct: 2 }
+        ]
+      },
+      {
+        id: 7,
+        title: "Сравнения",
+        badge: "⚖️",
+        tasks: [
+          { question: "Что больше: 🐘 или 🐭?", options: ["🐘", "🐭", "Одинаково"], correct: 0 },
+          { question: "Где больше шаров? 🎈🎈 / 🎈🎈🎈", options: ["Слева", "Справа", "Поровну"], correct: 1 },
+          { question: "Что выше: дерево или цветок? 🌳🌷", options: ["Дерево", "Цветок", "Одинаково"], correct: 0 },
+          { question: "Где меньше конфет? 🍬🍬🍬 / 🍬🍬", options: ["Слева", "Справа", "Поровну"], correct: 1 },
+          { question: "Что тяжелее: перо или гиря? ⚖️", options: ["Перо", "Гиря", "Одинаково"], correct: 1 },
+          { question: "Сравни: 5 ⚽ и 3 ⚽", options: ["Больше слева", "Больше справа", "Поровну"], correct: 0 }
+        ]
+      },
+      {
+        id: 8,
+        title: "Сложение",
+        badge: "➕",
+        tasks: [
+          { question: "1 + 2 = ?", options: ["2", "3", "4"], correct: 1 },
+          { question: "Сколько яблок? 🍎 + 🍎🍎 = ?", options: ["2", "3", "4"], correct: 1 },
+          { question: "3 + 1 = ?", options: ["3", "4", "5"], correct: 1 },
+          { question: "2 + 2 = ?", options: ["3", "4", "5"], correct: 1 },
+          { question: "Сосчитай шары: 🎈🎈 + 🎈 = ?", options: ["2", "3", "4"], correct: 1 },
+          { question: "1 + 4 = ?", options: ["4", "5", "6"], correct: 1 }
+        ]
+      },
+      {
+        id: 9,
+        title: "Вычитание",
+        badge: "➖",
+        tasks: [
+          { question: "3 - 1 = ?", options: ["1", "2", "3"], correct: 1 },
+          { question: "Было 4 конфеты, съели 1. Сколько осталось? 🍬🍬🍬🍬", options: ["2", "3", "4"], correct: 1 },
+          { question: "5 - 2 = ?", options: ["2", "3", "4"], correct: 1 },
+          { question: "4 - 3 = ?", options: ["0", "1", "2"], correct: 1 },
+          { question: "У тебя 3 шарика, 1 лопнул. Сколько осталось? 🎈🎈🎈", options: ["1", "2", "3"], correct: 1 },
+          { question: "6 - 4 = ?", options: ["1", "2", "3"], correct: 1 }
+        ]
+      },
+      {
+        id: 10,
+        title: "Геометрия+",
+        badge: "🎯",
+        tasks: [
+          { question: "Найди все круги", options: ["🔴🟦", "🔴🔺", "🔺🟦"], correct: 0 },
+          { question: "Из каких форм состоит снеговик? ⛄", options: ["Круги", "Квадраты", "Треугольники"], correct: 0 },
+          { question: "Найди прямоугольник", options: ["🟥", "🟦", "⬜"], correct: 2 },
+          { question: "Какая форма у колеса?", options: ["Квадрат", "Круг", "Треугольник"], correct: 1 },
+          { question: "Собери дом из форм 🏠", options: ["🟦🔺", "🔴🟦", "🟦🟦"], correct: 0 },
+          { question: "Найди овал", options: ["🟥", "🥚", "🟦"], correct: 1 }
+        ]
+      },
+      {
+        id: 11,
+        title: "Задачки",
+        badge: "🧩",
+        tasks: [
+          { question: "У Маши 2 яблока, у Пети 1. Сколько всего? 🍎🍎 + 🍎", options: ["2", "3", "4"], correct: 1 },
+          { question: "На дереве сидели 3 птички, 1 улетела. Сколько осталось? 🐦🐦🐦", options: ["1", "2", "3"], correct: 1 },
+          { question: "Купили 4 апельсина, 2 съели. Сколько осталось? 🍊🍊🍊🍊", options: ["1", "2", "3"], correct: 1 },
+          { question: "В коробке 5 карандашей, добавили 1. Сколько стало? ✏️✏️✏️✏️✏️", options: ["5", "6", "7"], correct: 1 },
+          { question: "Было 6 конфет, подарили 3 другу. Сколько осталось? 🍬🍬🍬🍬🍬🍬", options: ["2", "3", "4"], correct: 1 },
+          { question: "На полке 3 книги, поставили ещё 2. Сколько стало? 📚📚📚", options: ["4", "5", "6"], correct: 1 }
+        ]
+      },
+      {
+        id: 12,
+        title: "Суперсчёт",
+        badge: "🏆",
+        tasks: [
+          { question: "2 + 3 = ?", options: ["4", "5", "6"], correct: 1 },
+          { question: "6 - 2 = ?", options: ["3", "4", "5"], correct: 1 },
+          { question: "1 + 4 = ?", options: ["4", "5", "6"], correct: 1 },
+          { question: "5 - 1 = ?", options: ["3", "4", "5"], correct: 1 },
+          { question: "3 + 2 = ?", options: ["4", "5", "6"], correct: 1 },
+          { question: "4 - 2 = ?", options: ["1", "2", "3"], correct: 1 }
+        ]
+      },
+      {
+        id: 13,
+        title: "Мега-задачи",
+        badge: "🚀",
+        tasks: [
+          { question: "У тебя 3 шарика, тебе дали ещё 2. Сколько стало? 🎈🎈🎈", options: ["4", "5", "6"], correct: 1 },
+          { question: "В вазе 5 цветов, 2 завяли. Сколько осталось? 💐", options: ["2", "3", "4"], correct: 1 },
+          { question: "На тарелке 4 печенья, съели 1. Сколько осталось? 🍪🍪🍪🍪", options: ["2", "3", "4"], correct: 1 },
+          { question: "Купили 3 яблока и 2 груши. Сколько всего фруктов? 🍎🍎🍎🍐🍐", options: ["4", "5", "6"], correct: 1 },
+          { question: "В гараже 6 машин, 3 уехали. Сколько осталось? 🚗🚗🚗🚗🚗🚗", options: ["2", "3", "4"], correct: 1 },
+          { question: "БЫЛО 5 КОНФЕТ, 1 РАЗДАЛИ. СКОЛЬКО ОСТАЛОСЬ? 🍬", options: ["3", "4", "5"], correct: 1 }
+        ]
+      }
+    ];
+
+    // === Состояние ===
+    let currentLevelIndex = 0;
+    let currentTaskIndex = 0;
+    let completedLevels = JSON.parse(localStorage.getItem('completedLevels')) || [];
+    let userStars = JSON.parse(localStorage.getItem('userStars')) || {};
+    let correctAnswersInRow = 0;
+
+    // === Рендер пути уровней ===
+    function renderPath() {
+      const path = document.getElementById('levelsPath');
+      path.innerHTML = '';
+      
+      levelsData.forEach((level, index) => {
+        const node = document.createElement('div');
+        node.className = 'level-node';
+        node.textContent = level.id;
+        node.title = level.title;
+
+        // Добавляем бейдж если есть
+        if (level.badge) {
+          const badge = document.createElement('div');
+          badge.className = 'level-badge';
+          badge.textContent = level.badge;
+          node.appendChild(badge);
+        }
+
+        if (completedLevels.includes(level.id)) {
+          node.classList.add('completed');
+        } else if (index === currentLevelIndex) {
+          node.classList.add('current');
+        } else if (index > 0 && !completedLevels.includes(levelsData[index - 1].id)) {
+          node.classList.add('locked');
+        }
+
+        node.addEventListener('click', () => {
+          if (!node.classList.contains('locked')) {
+            startLevel(index);
+          }
+        });
+
+        path.appendChild(node);
+      });
+    }
+
+    // === Запуск уровня ===
+    function startLevel(levelIndex) {
+      currentLevelIndex = levelIndex;
+      currentTaskIndex = 0;
+      correctAnswersInRow = 0;
+      renderPath();
+      showTask();
+      document.getElementById('levelContent').classList.add('active');
+      document.getElementById('levelTitle').textContent = `Уровень ${levelsData[levelIndex].id}: ${levelsData[levelIndex].title}`;
+    }
+
+    // === Показать задание ===
+    function showTask() {
+      const level = levelsData[currentLevelIndex];
+      const task = level.tasks[currentTaskIndex];
+      
+      document.getElementById('taskInstruction').textContent = task.question;
+      document.getElementById('taskCounter').textContent = `Задание ${currentTaskIndex + 1}/${level.tasks.length}`;
+      
+      const optionsContainer = document.getElementById('taskOptions');
+      optionsContainer.innerHTML = '';
+
+      // Обновляем прогресс
+      const progress = ((currentTaskIndex) / level.tasks.length) * 100;
+      document.getElementById('progressFill').style.width = `${progress}%`;
+
+      // Обновляем звезды
+      updateStarsDisplay();
+
+      task.options.forEach((option, idx) => {
+        const btn = document.createElement('div');
+        btn.className = 'task-option';
+        btn.textContent = option;
+        btn.style.background = getRandomPastelColor();
+        btn.style.color = '#555';
+
+        btn.addEventListener('click', () => handleAnswer(btn, idx, task.correct));
+
+        optionsContainer.appendChild(btn);
+      });
+
+      document.getElementById('btnNext').disabled = true;
+    }
+
+    // === Обработка ответа ===
+    function handleAnswer(button, selectedIndex, correctIndex) {
+      // Убираем интерактивность
+      document.querySelectorAll('.task-option').forEach(b => b.style.pointerEvents = 'none');
+      
+      if (selectedIndex === correctIndex) {
+        button.classList.add('correct');
+        correctAnswersInRow++;
+        speakText("Правильно! Молодец!");
+        setTimeout(() => {
+          document.getElementById('btnNext').disabled = false;
+        }, 800);
+      } else {
+        button.classList.add('incorrect');
+        correctAnswersInRow = 0;
+        speakText("Попробуй ещё раз!");
+        setTimeout(() => {
+          button.classList.remove('incorrect');
+          document.querySelectorAll('.task-option').forEach(b => b.style.pointerEvents = 'auto');
+        }, 1000);
+      }
+    }
+
+    // === Обновление отображения звезд ===
+    function updateStarsDisplay() {
+      const starsContainer = document.getElementById('starsContainer');
+      starsContainer.innerHTML = '';
+      
+      const levelId = levelsData[currentLevelIndex].id;
+      const earnedStars = userStars[levelId] || 0;
+      
+      for (let i = 0; i < 3; i++) {
+        const star = document.createElement('div');
+        star.className = i < earnedStars ? 'star filled' : 'star';
+        star.textContent = '⭐';
+        starsContainer.appendChild(star);
+      }
+    }
+
+    // === Подсчет звезд за уровень ===
+    function calculateStars() {
+      const totalTasks = levelsData[currentLevelIndex].tasks.length;
+      const correctPercentage = (correctAnswersInRow / totalTasks) * 100;
+      
+      if (correctPercentage >= 90) return 3;
+      if (correctPercentage >= 70) return 2;
+      if (correctPercentage >= 50) return 1;
+      return 0;
+    }
+
+    // === Случайный пастельный цвет ===
+    function getRandomPastelColor() {
+      const hue = Math.floor(Math.random() * 360);
+      return `hsl(${hue}, 70%, 85%)`;
+    }
+
+    // === Голосовая озвучка ===
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.rate = 0.9;
+        utterance.pitch = 1.2;
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    // === Кнопка "Дальше" ===
+    document.getElementById('btnNext').addEventListener('click', () => {
+      const level = levelsData[currentLevelIndex];
+      currentTaskIndex++;
+
+      if (currentTaskIndex < level.tasks.length) {
+        showTask();
+        document.getElementById('btnNext').disabled = true;
+      } else {
+        // Уровень завершён
+        const levelId = level.id;
+        if (!completedLevels.includes(levelId)) {
+          completedLevels.push(levelId);
+          localStorage.setItem('completedLevels', JSON.stringify(completedLevels));
+        }
+        
+        // Начисляем звезды
+        const starsEarned = calculateStars();
+        userStars[levelId] = Math.max(userStars[levelId] || 0, starsEarned);
+        localStorage.setItem('userStars', JSON.stringify(userStars));
+        
+        // Поздравление
+        let congratsMessage = `Ура! Ты прошёл уровень "${level.title}"!`;
+        if (starsEarned === 3) {
+          congratsMessage += " Ты получил все 3 звезды! Ты гений! 🎉";
+          document.getElementById('taskInstruction').innerHTML = '<div class="celebration">🎉 ВСЕ ЗВЁЗДЫ! ТЫ ГЕНИЙ! 🎉</div>';
+        } else if (starsEarned === 2) {
+          congratsMessage += " Отлично! 2 звезды!";
+        } else if (starsEarned === 1) {
+          congratsMessage += " Хорошо! 1 звезда!";
+        }
+        
+        speakText(congratsMessage);
+        setTimeout(() => {
+          alert(`🎉 Уровень "${level.title}" завершён!\nЗвёзд получено: ${starsEarned}/3\n${congratsMessage}`);
+          document.getElementById('levelContent').classList.remove('active');
+          renderPath();
+        }, 1000);
+      }
+    });
+
+    // === Инициализация ===
+    renderPath();
+    
+    // Автозапуск первого уровня если не завершен
+    if (completedLevels.length === 0) {
+      setTimeout(() => {
+        startLevel(0);
+        speakText("Привет! Давай начнём учиться! Выбери красный круг!");
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

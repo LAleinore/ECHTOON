@@ -1,0 +1,180 @@
+<!-- support.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Поддержка | Учимся вместе</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Стили для доски поддержки */
+    .corkboard-section {
+      background-color: #f5e9d9; /* Светло-бежевый — как пробковая доска */
+      padding: 40px 20px;
+      border: 24px solid #5d4037; /* Тёмно-коричневая деревянная рама */
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      max-width: 900px;
+      margin: 40px auto;
+    }
+
+    .corkboard-section h2 {
+      text-align: center;
+      margin-bottom: 24px;
+      color: #5d4037;
+      font-size: 2.2rem;
+    }
+
+    .corkboard-section p {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #665448;
+      font-size: 1.1rem;
+    }
+
+    .notes-board {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      padding: 20px 0;
+    }
+
+    .note {
+      width: 150px;
+      padding: 20px 15px;
+      background: white;
+      border-radius: 12px;
+      position: relative;
+      text-align: center;
+      font-weight: bold;
+      color: #5a4a66;
+      box-shadow: 2px 4px 8px rgba(0,0,0,0.15);
+      transform: rotate(var(--rotate-deg));
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1.4;
+    }
+
+    /* Булавка сверху */
+    .note::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 24px;
+      background: #ffd1dc;
+      border-radius: 50%;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .note:hover {
+      transform: rotate(var(--rotate-deg)) translateY(-8px);
+      box-shadow: 4px 8px 16px rgba(0,0,0,0.2);
+    }
+
+    /* Разные цвета и повороты */
+    .note:nth-child(1) { --rotate-deg: -3deg; background: #ffeaa7; }
+    .note:nth-child(2) { --rotate-deg: 2deg; background: #fdcb6e; }
+    .note:nth-child(3) { --rotate-deg: -2deg; background: #a29bfe; color: white; }
+    .note:nth-child(4) { --rotate-deg: 3deg; background: #55efc4; }
+    .note:nth-child(5) { --rotate-deg: -1deg; background: #fd79a8; color: white; }
+    .note:nth-child(6) { --rotate-deg: 1deg; background: #74b9ff; color: white; }
+    .note:nth-child(7) { --rotate-deg: -2deg; background: #00b894; color: white; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <h1>Учимся вместе</h1>
+      </div>
+      <nav class="nav">
+        <ul>
+          <li><a href="levels.html">Этапы</a></li>
+          <li><a href="sign-language.html">Жесты</a></li>
+          <li><a href="audio-lessons.html">Голосовые уроки</a></li>
+          <li><a href="support.html">Поддержка</a></li>
+        </ul>
+      </nav>
+      <div class="auth">
+        <!-- Заполняется через main.js -->
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="corkboard-section">
+      <h2>Твоя доска поддержки 💖</h2>
+      <p>Нажми на любую записку — и услышишь добрые слова!</p>
+      
+      <div class="notes-board">
+        <div class="note" data-text="Ты молодец! ">Ты молодец! 💫</div>
+        <div class="note" data-text="Ты справишься! ">Ты справишься! 🌟</div>
+        <div class="note" data-text="Ты важен! ">Ты важен! 💖</div>
+        <div class="note" data-text="Ты умница! ">Ты умница! 🧠</div>
+        <div class="note" data-text="Ты делаешь всё правильно! ">Ты делаешь всё правильно! 👍</div>
+        <div class="note" data-text="Мы тобой гордимся! ">Мы тобой гордимся! 🌈</div>
+        <div class="note" data-text="Ернур соси хуй "> ты особенный</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 «Учимся вместе» — сайт для особых детей с любовью ❤️</p>
+  </footer>
+
+  <!-- Модальное окно авторизации -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <button class="close-modal">&times;</button>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="login">Войти</button>
+        <button class="tab-btn" data-tab="register">Регистрация</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-group"><label for="loginEmail">Почта</label><input type="email" id="loginEmail" required /></div>
+        <div class="form-group"><label for="loginPassword">Пароль</label><input type="password" id="loginPassword" required /></div>
+        <button type="submit" class="submit-btn">Войти</button>
+      </form>
+      <form id="registerForm" style="display:none;">
+        <div class="form-group"><label for="regName">Имя</label><input type="text" id="regName" required placeholder="Например, Саша" /></div>
+        <div class="form-group"><label for="regEmail">Почта</label><input type="email" id="regEmail" required placeholder="sasha@example.com" /></div>
+        <div class="form-group"><label for="regPassword">Пароль</label><input type="password" id="regPassword" required minlength="4" placeholder="Минимум 4 символа" /></div>
+        <button type="submit" class="submit-btn">Зарегистрироваться</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Озвучка при клике на стикер
+    document.querySelectorAll('.note').forEach(note => {
+      note.addEventListener('click', () => {
+        const text = note.dataset.text;
+        note.style.transform = `rotate(${note.style.getPropertyValue('--rotate-deg') || '0deg'}) scale(1.05)`;
+        setTimeout(() => {
+          note.style.transform = '';
+        }, 200);
+
+        if ('speechSynthesis' in window) {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'ru-RU';
+          utterance.rate = 0.9;
+          speechSynthesis.speak(utterance);
+        }
+      });
+
+      note.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          note.click();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

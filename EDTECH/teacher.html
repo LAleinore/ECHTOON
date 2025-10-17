@@ -1,0 +1,146 @@
+<!-- teacher.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админка учителя | Учимся вместе</title>
+  <style>
+    :root {
+      --color-bg: #f9f4f5;
+      --color-primary: #ffd1dc;
+      --color-secondary: #d0f4de;
+      --color-text: #5a4a66;
+      --border-radius: 24px;
+      --shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+      --font-main: 'Comic Sans MS', 'Nunito', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      text-align: center;
+      color: #d6336c;
+      margin-bottom: 30px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      padding: 16px;
+      font-size: 1.1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 16px;
+      margin: 20px 0;
+      font-family: var(--font-main);
+    }
+
+    .btn {
+      background: var(--color-secondary);
+      color: #2e7d32;
+      border: none;
+      padding: 14px 32px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      display: block;
+      margin: 20px auto;
+      transition: transform 0.2s;
+    }
+
+    .btn:hover {
+      transform: scale(1.03);
+    }
+
+    .preview {
+      background: #f0f8ff;
+      padding: 20px;
+      border-radius: 16px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 Админка учителя</h1>
+    <p>Введите текст задания для незрячего ребёнка. Он будет прочитан вслух через синтез речи.</p>
+
+    <textarea id="assignmentInput" placeholder="Например: Привет! Сегодня мы учим букву А. Повтори за мной: А-А-А. Молодец!">Привет! Сегодня мы познакомимся с числом три. Послушай: один, два, ТРИ! Попробуй повторить: ТРИ. Отлично! Ты справился!</textarea>
+
+    <button class="btn" id="saveBtn">Сохранить задание</button>
+
+    <div class="preview">
+      <strong>Предпросмотр:</strong>
+      <div id="previewText"></div>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 «Учимся вместе» — для особых детей с любовью ❤️
+  </footer>
+
+  <script>
+    const input = document.getElementById('assignmentInput');
+    const preview = document.getElementById('previewText');
+    const saveBtn = document.getElementById('saveBtn');
+
+    input.addEventListener('input', () => {
+      preview.textContent = input.value || 'Текст появится здесь...';
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const text = input.value.trim();
+      if (!text) {
+        alert('Пожалуйста, введите задание.');
+        return;
+      }
+
+      localStorage.setItem('teacherAssignment', text);
+      alert('✅ Задание сохранено! Ребёнок услышит его на странице "Голосовые уроки".');
+
+      if (confirm('Прослушать?')) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ru-RU'; u.rate = 0.9;
+        speechSynthesis.speak(u);
+      }
+    });
+
+    const saved = localStorage.getItem('teacherAssignment');
+    if (saved) {
+      input.value = saved;
+      preview.textContent = saved;
+    } else {
+      preview.textContent = input.value;
+    }
+  </script>
+</body>
+</html>

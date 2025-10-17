@@ -1,0 +1,68 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Учимся вместе ❤️</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <h1>Учимся вместе</h1>
+      </div>
+      <nav class="nav">
+        <ul>
+          <li><a href="levels.html">Этапы</a></li>
+          <li><a href="sign-language.html">Жесты</a></li>
+          <li><a href="audio-lessons.html">Голосовые уроки</a></li>
+          <li><a href="support.html">Поддержка</a></li>
+        </ul>
+      </nav>
+      <div class="auth">
+        <button class="btn" id="loginBtn">Войти</button>
+        <button class="btn" id="registerBtn">Регистрация</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section-card">
+      <h2>Добро пожаловать! 🌈</h2>
+      <p style="text-align: center; font-size: 1.2rem;">
+        Выбери раздел в меню, чтобы начать учиться с радостью и поддержкой.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 «Учимся вместе» — сайт для особых детей с любовью ❤️</p>
+  </footer>
+
+  <!-- Модальное окно -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <button class="close-modal">&times;</button>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="login">Войти</button>
+        <button class="tab-btn" data-tab="register">Регистрация</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-group"><label for="loginEmail">Почта</label><input type="email" id="loginEmail" required /></div>
+        <div class="form-group"><label for="loginPassword">Пароль</label><input type="password" id="loginPassword" required /></div>
+        <button type="submit" class="submit-btn">Войти</button>
+      </form>
+      <form id="registerForm" style="display:none;">
+        <div class="form-group"><label for="regName">Имя</label><input type="text" id="regName" required /></div>
+        <div class="form-group"><label for="regEmail">Почта</label><input type="email" id="regEmail" required /></div>
+        <div class="form-group"><label for="regPassword">Пароль</label><input type="password" id="regPassword" required minlength="6" /></div>
+        <button type="submit" class="submit-btn">Регистрация</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

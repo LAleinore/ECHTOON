@@ -1,0 +1,323 @@
+<!-- audio-lessons.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Голосовые уроки | Учимся вместе</title>
+  <style>
+    :root {
+      --color-bg: #fdf6f8;
+      --color-primary: #ffd1dc;
+      --color-secondary: #d0f4de;
+      --color-accent: #c2e9fb;
+      --color-text: #5a4a66;
+      --border-radius: 24px;
+      --shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+      --font-main: 'Comic Sans MS', 'Nunito', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header {
+      background-color: white;
+      padding: 18px 0;
+      border-bottom: 5px solid var(--color-primary);
+      border-radius: 0 0 var(--border-radius) var(--border-radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+
+    .logo h1 {
+      font-size: 2rem;
+      color: #d6336c;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* === СТИЛЬ ИЗ ВАШЕГО ПРИМЕРА === */
+    .path-container {
+      position: relative;
+      padding: 40px 20px;
+      margin: 30px 0;
+    }
+
+    .path-line {
+      position: absolute;
+      top: 50%;
+      left: 5%;
+      width: 90%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .levels-path {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      padding: 0 40px;
+    }
+
+    .level-node {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      position: relative;
+    }
+
+    .level-node.completed {
+      background: #a8e6cf;
+      color: #2e5d4f;
+    }
+
+    .level-node.current {
+      background: #74b9ff;
+      color: white;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 8px rgba(116, 185, 255, 0.3);
+    }
+
+    .level-node.locked {
+      background: #bdbdbd;
+      color: #757575;
+      cursor: not-allowed;
+    }
+
+    .level-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ff7675;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Задания */
+    .level-content {
+      display: none;
+      background: white;
+      padding: 30px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .level-content.active {
+      display: block;
+      animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-instruction {
+      font-size: 1.4rem;
+      margin-bottom: 30px;
+      color: #d6336c;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stars-container {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .star {
+      font-size: 2rem;
+      color: #ddd;
+      transition: color 0.3s;
+    }
+
+    .star.filled {
+      color: #ffd700;
+      animation: starPop 0.5s;
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .btn-next {
+      margin-top: 20px;
+      padding: 12px 30px;
+      background: var(--color-secondary);
+      color: #2e7d32;
+      font-weight: bold;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+    }
+
+    .btn-next:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-next:not(:disabled):hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .instructions {
+      background: var(--color-accent);
+      padding: 15px;
+      border-radius: 16px;
+      margin: 20px 0;
+      font-weight: bold;
+      color: #2c5a7a;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      color: #888;
+    }
+
+    @media (max-width: 768px) {
+      .level-node { width: 50px; height: 50px; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="logo">
+        <h1>Голосовые уроки</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section-card">
+      <div class="instructions">
+        👂 Нажми <strong>ПРОБЕЛ</strong>, чтобы начать слушать задание.<br>
+        Нажми ещё раз — чтобы поставить на паузу.
+      </div>
+
+      <!-- Дорожка уровней (1 задание = 1 уровень) -->
+      <div class="path-container">
+        <div class="path-line"></div>
+        <div class="levels-path">
+          <div class="level-node current" id="level1">1</div>
+          <!-- В будущем можно добавить больше заданий -->
+        </div>
+      </div>
+
+      <!-- Контент задания -->
+      <div class="level-content active" id="levelContent">
+        <div class="task-instruction" id="taskInstruction">
+          Готов слушать. Нажми ПРОБЕЛ.
+        </div>
+
+        <div class="stars-container">
+          <div class="star filled">★</div>
+          <div class="star filled">★</div>
+          <div class="star filled">★</div>
+        </div>
+
+        <button class="btn-next" id="doneBtn">Я выполнил задание!</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 «Учимся вместе» — для особых детей с любовью ❤️</p>
+  </footer>
+
+  <script>
+    let isPlaying = false;
+    let synth = window.speechSynthesis;
+    const taskInstruction = document.getElementById('taskInstruction');
+    const doneBtn = document.getElementById('doneBtn');
+
+    // Получаем задание от учителя
+    let assignment = localStorage.getItem('teacherAssignment') || 
+      'Привет! Пока учитель не добавил задание. Но ты уже герой!';
+
+    // Управление пробелом
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (isPlaying) {
+          synth.pause();
+          isPlaying = false;
+          taskInstruction.textContent = 'Пауза. Нажми ПРОБЕЛ, чтобы продолжить.';
+        } else {
+          if (synth.paused) {
+            synth.resume();
+            isPlaying = true;
+            taskInstruction.textContent = 'Слушаю...';
+          } else {
+            speak(assignment);
+          }
+        }
+      }
+    });
+
+    function speak(text) {
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ru-RU';
+      utterance.rate = 0.9;
+      utterance.onstart = () => { isPlaying = true; };
+      utterance.onend = () => { isPlaying = false; };
+      synth.speak(utterance);
+    }
+
+    doneBtn.addEventListener('click', () => {
+      speak('Отлично! Ты молодец! Задание выполнено.', () => {
+        alert('✅ Учитель получит уведомление!');
+      });
+    });
+  </script>
+</body>
+</html>
